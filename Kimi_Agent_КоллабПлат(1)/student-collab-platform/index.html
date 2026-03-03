@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CollabStudy — Платформа для коллаборации студентов</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ==================== НАВИГАЦИЯ ==================== -->
+    <nav id="navbar" class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="showView('home')">
+                <i class="fas fa-graduation-cap"></i>
+                <span>CollabStudy</span>
+            </a>
+            <div class="nav-links">
+                <a href="#" onclick="showView('home')" class="nav-link">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+                <a href="#" onclick="showView('search')" class="nav-link">
+                    <i class="fas fa-search"></i> Поиск
+                </a>
+                <a href="#" onclick="showView('projects')" class="nav-link">
+                    <i class="fas fa-folder"></i> Проекты
+                </a>
+                
+                <!-- Кнопки для неавторизованных -->
+                <div id="auth-buttons" class="auth-buttons">
+                    <button onclick="showAuthModal('login')" class="btn btn-secondary btn-small">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+                    <button onclick="showAuthModal('register')" class="btn btn-primary btn-small">
+                        <i class="fas fa-user-plus"></i> Регистрация
+                    </button>
+                </div>
+                
+                <!-- Меню для авторизованных (скрыто по умолчанию) -->
+                <div id="user-menu" class="user-menu hidden">
+                    <a href="#" onclick="showView('messages')" class="nav-link">
+                        <i class="fas fa-envelope"></i> Сообщения
+                        <span id="msg-badge" class="badge hidden">0</span>
+                    </a>
+                    <a href="#" onclick="showView('profile')" class="nav-link">
+                        <i class="fas fa-user"></i> Профиль
+                    </a>
+                    <button onclick="logout()" class="btn btn-secondary btn-small">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== ГЛАВНАЯ СТРАНИЦА (ЛЕНДИНГ) ==================== -->
+    <section id="home-view" class="view">
+        <!-- Hero секция -->
+        <div class="hero">
+            <div class="hero-content">
+                <h1>Найди единомышленников<br>для обучения и развития</h1>
+                <p class="hero-subtitle">
+                    CollabStudy — это платформа, где студенты находят друг друга по навыкам и целям, 
+                    создают проекты и растут вместе
+                </p>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span id="hero-users-count" class="hero-stat-number">0</span>
+                        <span class="hero-stat-label">пользователей</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span id="hero-projects-count" class="hero-stat-number">0</span>
+                        <span class="hero-stat-label">проектов</span>
+                    </div>
+                    <div class="hero-stat">
+                        <span id="hero-collabs-count" class="hero-stat-number">0</span>
+                        <span class="hero-stat-label">коллабораций</span>
+                    </div>
+                </div>
+                <div class="hero-actions">
+                    <button onclick="showView('search')" class="btn btn-primary btn-large">
+                        <i class="fas fa-search"></i> Найти людей
+                    </button>
+                    <button onclick="showView('projects')" class="btn btn-secondary btn-large">
+                        <i class="fas fa-folder-open"></i> Смотреть проекты
+                    </button>
+                </div>
+            </div>
+            <div class="hero-illustration">
+                <div class="floating-card card-1">
+                    <i class="fas fa-code"></i>
+                    <span>Python</span>
+                </div>
+                <div class="floating-card card-2">
+                    <i class="fas fa-paint-brush"></i>
+                    <span>Дизайн</span>
+                </div>
+                <div class="floating-card card-3">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Маркетинг</span>
+                </div>
+                <div class="floating-card card-4">
+                    <i class="fas fa-language"></i>
+                    <span>Английский</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Как это работает -->
+        <div class="how-it-works">
+            <div class="container">
+                <h2 class="section-title">Как это работает</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <i class="fas fa-user-plus"></i>
+                        <h3>Создай профиль</h3>
+                        <p>Расскажи о своих целях и навыках — чем можешь помочь и что хочешь изучить</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <i class="fas fa-search"></i>
+                        <h3>Найди людей</h3>
+                        <p>Ищи по навыкам, целям или интересам — найди тех, кто дополнит тебя</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <i class="fas fa-handshake"></i>
+                        <h3>Начни коллаборацию</h3>
+                        <p>Пиши сообщения, предлагай сотрудничество, создавай проекты вместе</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Популярные навыки -->
+        <div class="popular-skills">
+            <div class="container">
+                <h2 class="section-title">Популярные навыки</h2>
+                <div class="skills-cloud">
+                    <span class="skill-tag large" onclick="showView('search'); filterBySkill('Python')">Python</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('JavaScript')">JavaScript</span>
+                    <span class="skill-tag large" onclick="showView('search'); filterBySkill('Дизайн')">Дизайн</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('React')">React</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('Маркетинг')">Маркетинг</span>
+                    <span class="skill-tag large" onclick="showView('search'); filterBySkill('Английский')">Английский</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('Data Science')">Data Science</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('UI/UX')">UI/UX</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('Node.js')">Node.js</span>
+                    <span class="skill-tag large" onclick="showView('search'); filterBySkill('Machine Learning')">Machine Learning</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('SMM')">SMM</span>
+                    <span class="skill-tag" onclick="showView('search'); filterBySkill('Копирайтинг')">Копирайтинг</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Рекомендуемые пользователи -->
+        <div class="recommended-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Недавно присоединились</h2>
+                    <a href="#" onclick="showView('search')" class="link">Все пользователи →</a>
+                </div>
+                <div id="recommended-users" class="users-grid">
+                    <!-- Заполняется через JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Призыв к действию -->
+        <div class="cta-section">
+            <div class="container">
+                <div class="cta-card">
+                    <h2>Готов начать?</h2>
+                    <p>Присоединяйся к сообществу студентов, которые учатся и растут вместе</p>
+                    <button onclick="showAuthModal('register')" class="btn btn-primary btn-large">
+                        <i class="fas fa-rocket"></i> Создать аккаунт
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ПОИСК ==================== -->
+    <section id="search-view" class="view hidden">
+        <div class="container">
+            <div class="search-header">
+                <h1>Поиск пользователей</h1>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Поиск по имени, навыкам или целям...">
+                </div>
+                <div class="filter-tags">
+                    <span class="filter-label">Фильтры:</span>
+                    <button class="tag" onclick="filterBySkill('Python')">Python</button>
+                    <button class="tag" onclick="filterBySkill('JavaScript')">JavaScript</button>
+                    <button class="tag" onclick="filterBySkill('Дизайн')">Дизайн</button>
+                    <button class="tag" onclick="filterBySkill('Маркетинг')">Маркетинг</button>
+                    <button class="tag" onclick="filterBySkill('Английский')">Английский</button>
+                    <button class="tag tag-clear" onclick="clearFilters()">Сбросить</button>
+                </div>
+            </div>
+            <div id="search-results" class="users-grid">
+                <!-- Заполняется через JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ПРОЕКТЫ ==================== -->
+    <section id="projects-view" class="view hidden">
+        <div class="container">
+            <div class="section-header">
+                <h1>Проекты</h1>
+                <button id="create-project-btn" onclick="handleCreateProjectClick()" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Создать проект
+                </button>
+            </div>
+            <div id="all-projects" class="projects-grid">
+                <!-- Заполняется через JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ПРОФИЛЬ ==================== -->
+    <section id="profile-view" class="view hidden">
+        <div class="container">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h1 id="profile-name">Имя пользователя</h1>
+                        <p id="profile-email">email@example.com</p>
+                        <p id="profile-bio" class="bio">Описание отсутствует</p>
+                    </div>
+                    <button onclick="showEditProfileModal()" class="btn btn-secondary">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </button>
+                </div>
+
+                <div class="profile-sections">
+                    <div class="profile-section">
+                        <h3><i class="fas fa-bullseye"></i> Мои цели</h3>
+                        <div id="profile-goals" class="tags-container">
+                            <!-- Заполняется через JavaScript -->
+                        </div>
+                        <p id="no-goals" class="empty-message hidden">Цели еще не добавлены</p>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3><i class="fas fa-tools"></i> Мои навыки</h3>
+                        <div id="profile-skills" class="tags-container">
+                            <!-- Заполняется через JavaScript -->
+                        </div>
+                        <p id="no-skills" class="empty-message hidden">Навыки еще не добавлены</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== СООБЩЕНИЯ ==================== -->
+    <section id="messages-view" class="view hidden">
+        <div class="container">
+            <h1>Сообщения</h1>
+            <div class="messages-container">
+                <div id="conversations-list" class="conversations-list">
+                    <!-- Заполняется через JavaScript -->
+                </div>
+                <div id="chat-area" class="chat-area hidden">
+                    <div class="chat-header">
+                        <span id="chat-with">Пользователь</span>
+                    </div>
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- Заполняется через JavaScript -->
+                    </div>
+                    <form id="message-form" class="message-form">
+                        <input type="text" id="message-input" placeholder="Напишите сообщение..." required>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+                <div id="no-chat-selected" class="no-chat-selected">
+                    <i class="fas fa-comments"></i>
+                    <p>Выберите диалог для начала общения</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== МОДАЛЬНЫЕ ОКНА ==================== -->
+
+    <!-- Модальное окно авторизации -->
+    <div id="auth-modal" class="modal hidden">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 id="auth-modal-title">Вход</h2>
+                <button onclick="closeModal('auth-modal')" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Форма входа -->
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                <p class="auth-switch">
+                    Нет аккаунта? <a href="#" onclick="switchAuthForm('register')">Зарегистрироваться</a>
+                </p>
+            </form>
+
+            <!-- Форма регистрации (скрыта по умолчанию) -->
+            <form id="register-form" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="reg-name">Имя</label>
+                    <input type="text" id="reg-name" placeholder="Иван Иванов" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Пароль</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Создать аккаунт
+                </button>
+                <p class="auth-switch">
+                    Уже есть аккаунт? <a href="#" onclick="switchAuthForm('login')">Войти</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования профиля -->
+    <div id="edit-profile-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редактировать профиль</h2>
+                <button onclick="closeModal('edit-profile-modal')" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="edit-profile-form">
+                <div class="form-group">
+                    <label for="edit-bio">О себе</label>
+                    <textarea id="edit-bio" rows="3" placeholder="Расскажите о себе..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="edit-goals">Цели (через запятую)</label>
+                    <input type="text" id="edit-goals" placeholder="Изучить Python, сделать стартап...">
+                </div>
+                <div class="form-group">
+                    <label for="edit-skills">Навыки (через запятую)</label>
+                    <input type="text" id="edit-skills" placeholder="Python, Дизайн, Английский...">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="closeModal('edit-profile-modal')" class="btn btn-secondary">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания проекта -->
+    <div id="create-project-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Создать проект</h2>
+                <button onclick="closeModal('create-project-modal')" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="create-project-form">
+                <div class="form-group">
+                    <label for="project-title">Название проекта</label>
+                    <input type="text" id="project-title" placeholder="Например: Мобильное приложение для учета расходов" required>
+                </div>
+                <div class="form-group">
+                    <label for="project-description">Описание</label>
+                    <textarea id="project-description" rows="3" placeholder="Опишите ваш проект..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="project-needs">Кого ищете? (через запятую)</label>
+                    <input type="text" id="project-needs" placeholder="Python-разработчик, Дизайнер...">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="closeModal('create-project-modal')" class="btn btn-secondary">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно предложения коллаборации -->
+    <div id="collab-modal" class="modal hidden">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Предложить коллаборацию</h2>
+                <button onclick="closeModal('collab-modal')" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="collab-form">
+                <p id="collab-recipient">Пользователю: <strong></strong></p>
+                <div class="form-group">
+                    <label for="collab-message">Сообщение</label>
+                    <textarea id="collab-message" rows="4" placeholder="Привет! Я хотел(а) бы предложить совместную работу над..." required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="closeModal('collab-modal')" class="btn btn-secondary">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notifications" class="notifications"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
